@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>StudyOS</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<!-- PWA SUPPORT -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:Arial;
+background:black;
+color:white;
+overflow:hidden;
+}
+
+/* LOGIN */
+#loginPage{
+position:absolute;
+width:100%;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:black;
+z-index:10;
+}
+
+#loginBox{
+background:#111;
+padding:40px;
+border-radius:20px;
+width:320px;
+text-align:center;
+}
+
+/* INPUTS */
+input, textarea{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+background:#222;
+color:white;
+}
+
+textarea{
+height:120px;
+resize:none;
+}
+
+/* BUTTONS */
+button{
+padding:12px 20px;
+border:none;
+border-radius:10px;
+background:#333;
+color:white;
+cursor:pointer;
+margin-top:10px;
+}
+
+button:hover{
+background:#555;
+}
+
+/* HOME */
+#homePage{
+display:none;
+width:100%;
+height:100vh;
+background:black;
+}
+
+/* TOP BAR */
+#topBar{
+height:70px;
+display:flex;
+align-items:center;
+padding:0 20px;
+background:#111;
+border-bottom:2px solid #222;
+}
+
+#menuBtn{
+font-size:32px;
+cursor:pointer;
+margin-right:20px;
+}
+
+/* LOGO */
+#logo{
+font-family:'Pacifico', cursive;
+font-size:55px;
+text-align:center;
+margin-top:60px;
+background:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,violet);
+background-size:400%;
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+animation:rainbow 8s linear infinite;
+}
+
+@keyframes rainbow{
+0%{background-position:0%;}
+100%{background-position:400%;}
+}
+
+/* SIDE MENU */
+#sideMenu{
+position:absolute;
+top:0;
+left:-260px;
+width:250px;
+height:100%;
+background:#111;
+transition:0.3s;
+padding-top:80px;
+}
+
+.menuItem{
+padding:20px;
+border-bottom:1px solid #222;
+cursor:pointer;
+}
+
+.menuItem:hover{
+background:#222;
+}
+
+/* CONTENT */
+#content{
+padding:30px;
+height:calc(100vh - 70px);
+overflow:auto;
+}
+
+/* CARDS */
+.card{
+background:#111;
+padding:20px;
+border-radius:20px;
+margin-top:20px;
+}
+
+/* HP BAR */
+#hpContainer{
+width:300px;
+height:28px;
+background:#400;
+border-radius:20px;
+overflow:hidden;
+margin-top:20px;
+border:2px solid white;
+}
+
+#hpBar{
+height:100%;
+width:100%;
+background:lime;
+transition:0.3s;
+}
+
+/* POSTS */
+.post{
+background:#181818;
+padding:20px;
+border-radius:18px;
+margin-top:20px;
+border-left:5px solid cyan;
+}
+
+.comment{
+margin-top:10px;
+padding:10px;
+background:#222;
+border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+<div id="loginBox">
+<h1>StudyOS Login</h1>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Enter</button>
+</div>
+</div>
+
+<!-- HOME -->
+<div id="homePage">
+
+<div id="topBar">
+<div id="menuBtn" onclick="toggleMenu()">☰</div>
+<h2>StudyOS</h2>
+</div>
+
+<!-- MENU -->
+<div id="sideMenu">
+<div class="menuItem" onclick="showHome()">Home</div>
+<div class="menuItem" onclick="showMission()">Start Mission</div>
+<div class="menuItem" onclick="showDataBank()">Data Bank</div>
+<div class="menuItem" onclick="showPersonalSpace()">Personal Space</div>
+<div class="menuItem" onclick="logout()">Logout</div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+
+<div id="logo">StudyOS</div>
+
+<div id="hpContainer"><div id="hpBar"></div></div>
+
+<div id="dynamicArea"></div>
+
+</div>
+</div>
+
+<script>
+
+/* LOGIN */
+function login(){
+const u=document.getElementById("username").value;
+const p=document.getElementById("password").value;
+
+if(u&&p){
+localStorage.setItem("user",u);
+openHome();
+}
+}
+
+window.onload=()=>{
+if(localStorage.getItem("user")){
+openHome();
+}
+};
+
+function openHome(){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("homePage").style.display="block";
+showHome();
+}
+
+/* MENU */
+let menuOpen=false;
+
+function toggleMenu(){
+const m=document.getElementById("sideMenu");
+if(menuOpen){
+m.style.left="-260px";
+}else{
+m.style.left="0px";
+}
+menuOpen=!menuOpen;
+}
+
+function closeMenu(){
+document.getElementById("sideMenu").style.left="-260px";
+menuOpen=false;
+}
+
+/* HOME */
+function showHome(){
+closeMenu();
+document.getElementById("dynamicArea").innerHTML=`
+<div class="card">
+<h2>Welcome Commander</h2>
+<p>StudyOS is ready.</p>
+</div>`;
+}
+
+/* HP */
+let hp=100;
+function updateHP(){
+document.getElementById("hpBar").style.width=hp+"%";
+}
+
+/* MISSION */
+function showMission(){
+closeMenu();
+hp=100;
+updateHP();
+
+document.getElementById("dynamicArea").innerHTML=`
+<div class="card">
+<h2>Mission Mode</h2>
+<input type="file" id="fileInput">
+<textarea id="textInput" placeholder="Paste text"></textarea>
+<button onclick="startQuiz()">Generate</button>
+<div id="quizArea"></div>
+</div>`;
+}
+
+async function startQuiz(){
+let file=document.getElementById("fileInput").files[0];
+let text="";
+
+if(file){
+let res=await Tesseract.recognize(file,'eng');
+text=res.data.text;
+}else{
+text=document.getElementById("textInput").value;
+}
+
+let s=text.split(".");
+let sent=s[Math.floor(Math.random()*s.length)];
+let words=sent.split(" ");
+let hidden=words[Math.floor(Math.random()*words.length)];
+
+let q=sent.replace(hidden,"_____");
+
+document.getElementById("quizArea").innerHTML=`
+<div class="card">
+<p>${q}</p>
+<input id="ans">
+<button onclick="check('${hidden}')">Submit</button>
+</div>`;
+}
+
+function check(c){
+let a=document.getElementById("ans").value;
+if(a.toLowerCase()==c.toLowerCase()){
+alert("Correct!");
+}else{
+hp-=25;
+updateHP();
+if(hp<=0){alert("Failed");showMission();}
+}
+}
+
+/* PERSONAL */
+function showPersonalSpace(){
+closeMenu();
+document.getElementById("dynamicArea").innerHTML=`
+<div class="card">
+<h2>Personal Space</h2>
+<textarea id="note"></textarea>
+<button onclick="save()">Save</button>
+<div id="notes"></div>
+</div>`;
+load();
+}
+
+function save(){
+let n=document.getElementById("note").value;
+if(!n.trim())return;
+let arr=JSON.parse(localStorage.getItem("notes")||"[]");
+arr.push(n);
+localStorage.setItem("notes",JSON.stringify(arr));
+load();
+}
+
+function load(){
+let arr=JSON.parse(localStorage.getItem("notes")||"[]");
+document.getElementById("notes").innerHTML=
+arr.map(x=>`<div class="post">${x}</div>`).join("");
+}
+
+/* DATA BANK */
+function showDataBank(){
+closeMenu();
+document.getElementById("dynamicArea").innerHTML=`
+<div class="card">
+<h2>Data Bank</h2>
+<textarea id="post"></textarea>
+<button onclick="post()">Upload</button>
+<div id="posts"></div>
+</div>`;
+loadPosts();
+}
+
+function post(){
+let t=document.getElementById("post").value;
+if(!t.trim())return;
+let p=JSON.parse(localStorage.getItem("posts")||"[]");
+p.push({t,comments:[]});
+localStorage.setItem("posts",JSON.stringify(p));
+loadPosts();
+}
+
+function loadPosts(){
+let p=JSON.parse(localStorage.getItem("posts")||"[]");
+document.getElementById("posts").innerHTML=
+p.map((x,i)=>`
+<div class="post">
+${x.t}
+<input id="c${i}">
+<button onclick="comment(${i})">Comment</button>
+${(x.comments||[]).map(c=>`<div class="comment">${c}</div>`).join("")}
+</div>
+`).join("");
+}
+
+function comment(i){
+let p=JSON.parse(localStorage.getItem("posts")||"[]");
+let c=document.getElementById("c"+i).value;
+if(!c.trim())return;
+p[i].comments.push(c);
+localStorage.setItem("posts",JSON.stringify(p));
+loadPosts();
+}
+
+/* LOGOUT */
+function logout(){
+localStorage.clear();
+location.reload();
+}
+
+</script>
+
+</body>
+</html>
